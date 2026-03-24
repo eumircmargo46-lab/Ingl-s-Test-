@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Quiz – Present Simple</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1b2d;
+    --card: #162236;
+    --border: #1e3352;
+    --accent: #f7c948;
+    --green: #3dd68c;
+    --red: #ff5f6d;
+    --blue: #4fa3e0;
+    --text: #e8f0fe;
+    --muted: #7a92b4;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 60px;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: var(--accent);
+    letter-spacing: 1px;
+    line-height: 1.1;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 640px;
+    background: var(--border);
+    border-radius: 99px;
+    height: 10px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--accent));
+    border-radius: 99px;
+    transition: width .5s ease;
+  }
+  .quiz-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 640px;
+    padding: 32px 28px 28px;
+    position: relative;
+    animation: slideIn .35s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .q-number {
+    font-family: 'Fredoka One', cursive;
+    color: var(--accent);
+    font-size: 1.1rem;
+  }
+  .q-score {
+    background: var(--border);
+    border-radius: 99px;
+    padding: 4px 14px;
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .q-sentence {
+    font-size: clamp(1.1rem, 3vw, 1.35rem);
+    font-weight: 700;
+    line-height: 1.6;
+    margin-bottom: 26px;
+    color: var(--text);
+  }
+  .q-sentence .blank {
+    display: inline-block;
+    background: var(--bg);
+    border-bottom: 3px solid var(--blue);
+    color: var(--blue);
+    font-family: 'Fredoka One', cursive;
+    padding: 2px 10px;
+    border-radius: 6px;
+    font-size: 1.1em;
+    min-width: 80px;
+    text-align: center;
+    transition: all .3s;
+  }
+  .q-sentence .blank.correct { border-color: var(--green); color: var(--green); background: rgba(61,214,140,.08); }
+  .q-sentence .blank.wrong   { border-color: var(--red);   color: var(--red);   background: rgba(255,95,109,.08); }
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  input[type="text"] {
+    flex: 1;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color .25s;
+  }
+  input[type="text"]:focus { border-color: var(--blue); }
+  input[type="text"].correct { border-color: var(--green); }
+  input[type="text"].wrong   { border-color: var(--red); }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    padding: 12px 22px;
+    transition: transform .15s, opacity .2s;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn-check {
+    background: var(--accent);
+    color: #1a1200;
+  }
+  .btn-check:disabled { opacity: .4; cursor: not-allowed; }
+  .feedback-box {
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-weight: 700;
+    font-size: .95rem;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .feedback-box.show { display: flex; animation: fadeIn .3s ease; }
+  .feedback-box.correct { background: rgba(61,214,140,.12); border: 1.5px solid var(--green); color: var(--green); }
+  .feedback-box.wrong   { background: rgba(255,95,109,.12);  border: 1.5px solid var(--red);   color: var(--red); }
+  .feedback-icon { font-size: 1.4rem; }
+  .hint { color: var(--muted); font-size: .85rem; margin-top: 4px; font-weight: 600; }
+  @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+  }
+  .btn-next {
+    background: var(--blue);
+    color: #fff;
+    display: none;
+  }
+  .btn-next.show { display: block; }
+  /* Results screen */
+  .results {
+    text-align: center;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    max-width: 640px;
+    animation: slideIn .4s ease;
+  }
+  .results.show { display: flex; }
+  .results-trophy { font-size: 5rem; line-height: 1; }
+  .results h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.2rem;
+    color: var(--accent);
+  }
+  .results-score {
+    font-size: 3.5rem;
+    font-family: 'Fredoka One', cursive;
+    color: var(--green);
+  }
+  .results-msg { color: var(--muted); font-weight: 700; font-size: 1rem; }
+  .summary {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    width: 100%;
+    padding: 20px 22px;
+    text-align: left;
+  }
+  .summary h3 { font-family: 'Fredoka One', cursive; color: var(--accent); margin-bottom: 12px; }
+  .summary-item {
+    display: flex;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: .9rem;
+    align-items: flex-start;
+  }
+  .summary-item:last-child { border-bottom: none; }
+  .si-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+  .si-text { flex: 1; line-height: 1.45; }
+  .si-correct-ans { color: var(--green); font-weight: 800; }
+  .si-user-ans { color: var(--red); font-weight: 700; }
+  .btn-retry {
+    background: var(--accent);
+    color: #1a1200;
+    font-size: 1.1rem;
+    padding: 14px 38px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📘 Present Simple</h1>
+  <p>Affirmative — Fill in the blank!</p>
+</header>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+</div>
+
+<!-- QUIZ CARD -->
+<div class="quiz-card" id="quizCard">
+  <div class="q-meta">
+    <span class="q-number" id="qNumber">Question 1 / 10</span>
+    <span class="q-score" id="qScore">⭐ 0 correct</span>
+  </div>
+  <div class="q-sentence" id="qSentence"></div>
+  <div class="input-row">
+    <input type="text" id="answerInput" placeholder="Type your answer…" autocomplete="off" autocorrect="off" spellcheck="false">
+    <button class="btn btn-check" id="checkBtn" onclick="checkAnswer()">Check</button>
+  </div>
+  <div class="feedback-box" id="feedbackBox">
+    <span class="feedback-icon" id="feedbackIcon"></span>
+    <div>
+      <span id="feedbackText"></span>
+      <div class="hint" id="feedbackHint"></div>
+    </div>
+  </div>
+  <div class="nav-row">
+    <span style="color:var(--muted);font-size:.85rem;font-weight:700;" id="hintLabel"></span>
+    <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()">Next →</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="results" id="resultsScreen">
+  <div class="results-trophy" id="resultsTrophy">🏆</div>
+  <h2>Quiz Complete!</h2>
+  <div class="results-score" id="resultsScore"></div>
+  <p class="results-msg" id="resultsMsg"></p>
+  <div class="summary" id="summaryBox">
+    <h3>Review</h3>
+    <div id="summaryList"></div>
+  </div>
+  <button class="btn btn-retry" onclick="restartQuiz()">🔄 Try Again</button>
+</div>
+
+<script>
+const questions = [
+  { sentence: "I ___ an apple every morning.", verb: "eat",    subject: "I",       hint: "I → base form" },
+  { sentence: "You ___ very fast in the park.", verb: "run",   subject: "you",     hint: "you → base form" },
+  { sentence: "He ___ a book before bed.",      verb: "read",  subject: "he",      hint: "he/she/it → add -s or -es" },
+  { sentence: "She ___ the piano beautifully.", verb: "play",  subject: "she",     hint: "she → plays" },
+  { sentence: "The cat ___ on the sofa all day.", verb: "sleep", subject: "it",    hint: "it → sleeps" },
+  { sentence: "We ___ English at school.",      verb: "study", subject: "we",      hint: "we → base form" },
+  { sentence: "They ___ TV in the evening.",    verb: "watch", subject: "they",    hint: "they → base form" },
+  { sentence: "My father ___ delicious pasta.", verb: "cook",  subject: "he",      hint: "he → cooks" },
+  { sentence: "My friends ___ to music together.", verb: "listen", subject: "they", hint: "they → base form" },
+  { sentence: "It ___ a lot in London.",        verb: "rain",  subject: "it",      hint: "it → rains" },
+];
+
+const answers = {
+  eat: "eat", run: "run", read: "reads", play: "plays", sleep: "sleeps",
+  study: "study", watch: "watch", cook: "cooks", listen: "listen", rain: "rains"
+};
+
+let current = 0, score = 0, userAnswers = [];
+let checked = false;
+
+function getCorrect(q) {
+  return answers[q.verb];
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const correct = getCorrect(q);
+  checked = false;
+
+  document.getElementById('qNumber').textContent = `Question ${current+1} / ${questions.length}`;
+  document.getElementById('qScore').textContent = `⭐ ${score} correct`;
+  document.getElementById('progressBar').style.width = `${(current / questions.length) * 100}%`;
+
+  const parts = q.sentence.split('___');
+  document.getElementById('qSentence').innerHTML =
+    parts[0] + '<span class="blank" id="blankSpan">___</span>' + parts[1];
+
+  const input = document.getElementById('answerInput');
+  input.value = '';
+  input.className = '';
+  input.disabled = false;
+  input.focus();
+
+  document.getElementById('feedbackBox').className = 'feedback-box';
+  document.getElementById('checkBtn').disabled = false;
+  document.getElementById('nextBtn').className = 'btn btn-next';
+  document.getElementById('hintLabel').textContent = `Verb: (${q.verb})`;
+}
+
+function checkAnswer() {
+  if (checked) return;
+  const q = questions[current];
+  const correct = getCorrect(q);
+  const input = document.getElementById('answerInput');
+  const userVal = input.value.trim().toLowerCase();
+  if (!userVal) return;
+
+  checked = true;
+  input.disabled = true;
+  document.getElementById('checkBtn').disabled = true;
+
+  const isCorrect = userVal === correct.toLowerCase();
+  if (isCorrect) score++;
+
+  userAnswers.push({ q, user: userVal, correct, isCorrect });
+
+  const blank = document.getElementById('blankSpan');
+  blank.textContent = isCorrect ? correct : userVal;
+  blank.className = 'blank ' + (isCorrect ? 'correct' : 'wrong');
+
+  input.className = isCorrect ? 'correct' : 'wrong';
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box show ' + (isCorrect ? 'correct' : 'wrong');
+  document.getElementById('feedbackIcon').textContent = isCorrect ? '✅' : '❌';
+  document.getElementById('feedbackText').textContent = isCorrect
+    ? 'Great job! That\'s correct!' : `Not quite. The answer is "${correct}"`;
+  document.getElementById('feedbackHint').textContent = isCorrect ? '' : q.hint;
+
+  document.getElementById('nextBtn').className = 'btn btn-next show';
+}
+
+function nextQuestion() {
+  current++;
+  if (current < questions.length) {
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  document.getElementById('progressBar').style.width = '100%';
+  document.getElementById('quizCard').style.display = 'none';
+  const rs = document.getElementById('resultsScreen');
+  rs.className = 'results show';
+
+  const pct = score / questions.length;
+  document.getElementById('resultsScore').textContent = `${score} / ${questions.length}`;
+  document.getElementById('resultsTrophy').textContent = pct === 1 ? '🏆' : pct >= .7 ? '🌟' : pct >= .5 ? '👍' : '📚';
+  document.getElementById('resultsMsg').textContent =
+    pct === 1 ? 'Perfect score! You\'re a grammar star! ⭐' :
+    pct >= .8 ? 'Excellent work! Almost perfect!' :
+    pct >= .6 ? 'Good job! Keep practicing!' :
+    'Keep studying — you\'re getting there!';
+
+  const list = document.getElementById('summaryList');
+  list.innerHTML = '';
+  userAnswers.forEach((a, i) => {
+    const div = document.createElement('div');
+    div.className = 'summary-item';
+    div.innerHTML = `
+      <span class="si-icon">${a.isCorrect ? '✅' : '❌'}</span>
+      <div class="si-text">
+        <strong>${a.q.sentence.replace('___', `<span class="${a.isCorrect ? 'si-correct-ans' : 'si-user-ans'}">${a.user}</span>`)}</strong>
+        ${!a.isCorrect ? `<br><span style="color:var(--muted)">Correct: </span><span class="si-correct-ans">${a.correct}</span>` : ''}
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+function restartQuiz() {
+  current = 0; score = 0; userAnswers = [];
+  document.getElementById('resultsScreen').className = 'results';
+  document.getElementById('quizCard').style.display = '';
+  renderQuestion();
+}
+
+// Enter key support
+document.getElementById('answerInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if (!checked) checkAnswer();
+    else nextQuestion();
+  }
+});
+
+renderQuestion();
+</script>
+</body>
+</html>
